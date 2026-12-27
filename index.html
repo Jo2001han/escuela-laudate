@@ -117,7 +117,7 @@ row.append(el('span',del?'¿Eliminar a este estudiante?':men?'¿Registrar mensua
 row.append(btn(del?'Sí, eliminar':'Sí, registrar',async()=>{const h=n?Math.min(100,Math.max(1,parseInt(n.value)||1)):0;ask=null;const d=col.doc(s.id);await save(()=>del?d.delete():d.update({pagos:[...pg,h?{f:hoy(),v:h*3000,h}:{f:hoy(),v}]}));draw()}),btn('No',()=>{ask=null;draw()}))}
 else{if(ult){if(dl&&window.jspdf)row.append(btn('Descargar comprobante PDF',()=>recibo(s,ult)));}
 if(s.wa||s.tel){const w=el('a','Abrir WhatsApp');let t=String(s.wa||s.tel).replace(/\D/g,'');if(t.length===10)t='57'+t;w.href='https://wa.me/'+t+'?text='+encodeURIComponent(!ult?'Hola, te escribo de las clases de música.':'Factura de pago de '+plata(ult.v)+'. '+(ult.h||ult.v<30000?'Pago por hora ('+(ult.h||1)+') de ':'Mensualidad de ')+s.nombre+', recibido el '+fecha(ult.f)+(ult.h||ult.v<30000?'':', válida hasta el '+fecha(vence(pg,ult)))+'.');w.target='_blank';w.rel='noopener';row.append(w)}
-row.append(btn(men?'Pago de mensualidad':'Pago de hora',()=>{ask={id:s.id,t:'pay'};draw()}),btn('Editar',()=>open(s)),btn('Eliminar',()=>{ask={id:s.id,t:'del'};draw()}));
+row.append(btn(men?'Pago de mensualidad':'Pago de hora',()=>{ask={id:s.id,t:'pay'};draw()}),btn('Editar',()=>abrirFicha(s)),btn('Eliminar',()=>{ask={id:s.id,t:'del'};draw()}));
 if((s.pagos||[]).length)row.append(btn('Deshacer último pago',async()=>{await save(()=>col.doc(s.id).update({pagos:s.pagos.slice(0,-1)}))}))}
 a.append(row);
 row.append(btn(av===s.id?'Cerrar avance':'Avance musical',()=>{av=av===s.id?null:s.id;draw()}));
@@ -144,7 +144,7 @@ for(const[a,b]of[['Estudiante',s.nombre+' '+s.apellido],['Concepto',hora?'Pago p
 d.setFont('times','italic');d.setTextColor(122,58,16);d.setFontSize(13);d.text('¡Gracias por aprender con nosotros!',74,188,C);
 try{await dl.save({filename:'comprobante-'+s.nombre+'-'+p.f+'.pdf',data:d.output('blob')})}catch(e){$('msg').textContent='No se descargó el comprobante.'}}
 function show(form){cerrarVoz();$('f').hidden=!form;$('home').hidden=form;scrollTo(0,0)}
-function open(s){edit=s;const f=$('f');f.reset();$('ft').textContent=s?'Editar estudiante':'Nuevo estudiante';
+function abrirFicha(s){edit=s;const f=$('f');f.reset();$('ft').textContent=s?'Editar estudiante':'Nuevo estudiante';
 if(s)for(const e of f.elements){if(e.type==='checkbox')e.checked=(s[e.name]||[]).includes(e.value);else if(e.name&&s[e.name]!=null)e.value=s[e.name]}show(true)}
 let ym,dia=null;
 function cal(){
@@ -165,7 +165,7 @@ $('ant').onclick=()=>mover(-1);$('sig').onclick=()=>mover(1);
 $('vercal').onclick=()=>{ym=hoy().slice(0,7);dia=null;$('home').hidden=true;$('cal').hidden=false;cal();scrollTo(0,0)};
 $('volver').onclick=()=>{$('cal').hidden=true;$('home').hidden=false};
 $('ver').onclick=()=>{const abrir=$('list').hidden;$('ver').setAttribute('aria-expanded',abrir);if(!abrir){for(const i of['q','fh','fi','fp'])$(i).value=''}draw()};
-$('add').onclick=()=>open(null);$('cancel').onclick=()=>show(false);
+$('add').onclick=()=>abrirFicha(null);$('cancel').onclick=()=>show(false);
 $('f').onsubmit=async e=>{e.preventDefault();const fd=new FormData(e.target),d=Object.fromEntries(fd);d.ins=fd.getAll('ins');d.hor=fd.getAll('hor');const old=edit?(all.find(x=>x.id===edit.id)||edit):{};d.pagos=old.pagos||[];d.avance=old.avance||{};d.notas=old.notas||[];
 const id=edit?edit.id:'s'+Date.now();if(await save(()=>col.doc(id).set(d)))show(false)};
 $('csv').onclick=async()=>{const k=['correo','nombre','apellido','edad','tel','wa','dir','ins','hor','pago','fam','par','emer','hoja','pagos'];
