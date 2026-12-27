@@ -51,7 +51,7 @@ const mal=()=>di('No se pudo. Revisa tu correo y contraseña.');
 $('f').onsubmit=e=>{e.preventDefault();au.signInWithEmailAndPassword($('c').value,$('p').value).catch(mal)};
 $('reg').onclick=()=>{if(!$('f').reportValidity())return;if(!$('ok').checked)return di('Marca la autorización para crear tu cuenta.');au.createUserWithEmailAndPassword($('c').value,$('p').value).then(r=>r.user.sendEmailVerification()).catch(()=>di('No se pudo crear. Puede que ese correo ya tenga cuenta.'))};
 $('olv').onclick=()=>{if(!$('c').value)return di('Escribe tu correo y vuelve a tocar el botón.');au.sendPasswordResetEmail($('c').value).then(()=>di('Si hay una cuenta, te llegará un enlace. Revisa también el spam.')).catch(mal)};
-const google=()=>{const p=new firebase.auth.GoogleAuthProvider();p.setCustomParameters({prompt:'select_account'});return firebase.auth().signInWithPopup(p)};$('goo').onclick=()=>{if(!$('ok').checked)return di('Marca la autorización y vuelve a tocar el botón.');google().catch(()=>di('No se pudo entrar con Google. Abre la página en Chrome o Safari.'))};
+const google=()=>{const p=new firebase.auth.GoogleAuthProvider();p.setCustomParameters({prompt:'select_account'});return firebase.auth().signInWithPopup(p)};$('goo').onclick=()=>{if(!$('ok').checked)return di('Marca la autorización y vuelve a tocar el botón.');google().catch(e=>di('Error de Google: '+e.code))};
 $('salir').onclick=()=>au.signOut();
 $('ya').onclick=async()=>{await au.currentUser.reload();await au.currentUser.getIdToken(true);ver(au.currentUser)};
 function ver(u){if(off)off();$('v').replaceChildren();$('f').hidden=!!u;$('ses').hidden=!u;$('ya').hidden=!u||u.emailVerified;
