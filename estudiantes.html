@@ -151,8 +151,11 @@ b.type='button';b.disabled=i!==0;if(libre)b.style.cssText='opacity:1;border-styl
 const guardar=async()=>{try{localStorage.setItem(llave,JSON.stringify(n))}catch(e){}
 if(n.q>=2&&n.c>=2&&!hechos[META]){hechos[META]=new Date().toISOString();try{await ref.set({nombre,hechos});alert('¡Superaste el ciclo 1!')}catch(e){delete hechos[META];alert('No se pudo guardar: '+(e.code||e.message))}}pintar()};
 function jugar(){cerrar();pagina=nodo('div');pagina.style.cssText='position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;background:var(--bg);padding-top:env(safe-area-inset-top)';
-const v=nodo('button','Volver a Laudate'),f=nodo('iframe');v.type='button';v.onclick=cerrar;f.src=JUEGO;f.title='Juego de cifrado americano';f.style.cssText='flex:1;border:0;width:100%';
-f.onload=()=>{let vq=false,vc=false;const doc=f.contentDocument;doc.addEventListener('click',()=>setTimeout(()=>{
+const v=nodo('button','Volver a Laudate'),f=nodo('iframe');v.type='button';v.onclick=cerrar;f.src=JUEGO;f.title='Juego de cifrado americano';f.style.cssText='flex:1;border:0;width:100%;visibility:hidden';
+f.onload=()=>{let vq=false,vc=false;const doc=f.contentDocument;const logo=document.querySelector('header img').src,q=x=>doc.querySelector(x);doc.title='Laudate';
+const m=q('.marca');if(m){const i=doc.createElement('img');i.src=logo;i.alt='';i.style.cssText='width:40px;height:40px;border-radius:50%;vertical-align:middle;margin-right:8px';m.replaceChildren(i,'Laudate')}
+const g=q('.letrero img');if(g){g.src=logo;g.alt='Logo de Laudate';g.style.cssText='width:220px;max-width:100%;height:auto;border-radius:50%'}
+const t=q('h1');if(t)t.textContent='¡A practicar!';q('.fraile')?.remove();f.style.visibility='visible';doc.addEventListener('click',()=>setTimeout(()=>{
 const fin=doc.getElementById('pFinal'),cab=doc.getElementById('cabResultado');if(!fin||!cab)return;
 if(fin.hidden)vq=false;else if(!vq){vq=true;if(parseInt(doc.getElementById('notaFinal').textContent)>=8){n.q++;guardar()}}
 if(cab.hidden)vc=false;else if(!vc&&cab.classList.contains('ok')){vc=true;n.c++;guardar()}},0))};
