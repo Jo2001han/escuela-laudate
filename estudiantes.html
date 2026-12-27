@@ -76,7 +76,7 @@ off=db.collection('portal').doc(u.email.toLowerCase()).onSnapshot(s=>{const d=s.
 const hoy=new Date().toLocaleDateString('en-CA');$('v').append(el('h2',d.nombre),el('p',d.ins.join(', ')+' · '+d.hor.join(', ')),el('p',d.vence?'Mensualidad '+(hoy<=d.vence?'activa':'vencida')+', vence el '+fe(d.vence):'Sin mensualidad registrada'));
 },()=>di('No pude cargar tus datos.'))}
 function pedirDatos(u,editar){const ref=db.collection('estudiantes').doc(u.uid),ya='Tus datos ya le llegaron al profesor. Aquí verás tu avance.';
-ref.get().then(s=>{if(au.currentUser!==u&&au.currentUser?.uid!==u.uid)return;if(!editar){$('v').replaceChildren();if(s.exists)return di(ya);di('Completa tus datos')}else if(!s.exists)return di('Tus datos los registró el profesor. Pídele el cambio.');
+ref.get().then(s=>s.exists||!editar?s:db.collection('estudiantes').where('correo','==',u.email.toLowerCase()).limit(1).get().then(q=>q.docs[0]||s)).then(s=>{if(au.currentUser!==u&&au.currentUser?.uid!==u.uid)return;if(!editar){$('v').replaceChildren();if(s.exists)return di(ya);di('Completa tus datos')}else if(!s.exists)return di('No encontré datos con este correo. Pide al profesor que lo revise.');
 const f=el('form'),campo=(n,t,x='',r='required')=>`<label>${t}<input name="${n}" maxlength="120" ${x} ${r}></label>`,
 num='type="tel" inputmode="numeric" pattern="[0-9]{7,13}" title="Solo números, de 7 a 13"',
 lista=(n,t,o)=>`<label>${t}<select name="${n}">${o.map(x=>`<option>${x}</option>`).join('')}</select></label>`;
@@ -92,9 +92,9 @@ f.querySelector('#resp').innerHTML=!edad?'':m?campo('fam','Nombre del acudiente'
 :campo('fam','Nombre de un familiar de referencia')+campo('par','Parentesco','','')+campo('emer','Teléfono de emergencia',num)};
 f.onsubmit=e=>{e.preventDefault();const fd=new FormData(f),d=Object.fromEntries(fd);d.ins=fd.getAll('ins');d.hor=fd.getAll('hor');if(!edad)return di('Pon tu fecha de nacimiento.');if(!d.ins.length)return di('Elige al menos un instrumento.');
 for(const k of ['nombre','apellido','dir','fam','par']){d[k]=(d[k]||'').trim().toUpperCase()}if(!d.nombre||!d.apellido||!d.fam)return di('Completa los nombres.');
-if(editar){d.edad=edad;return ref.update(d).then(()=>{$('perfil').replaceChildren();di('Datos actualizados.')},()=>di('No se pudieron guardar. Inténtalo de nuevo.'))}
+if(editar){d.edad=edad;return s.ref.update(d).then(()=>{$('perfil').replaceChildren();di('Datos actualizados.')},()=>di('No se pudieron guardar. Inténtalo de nuevo.'))}
 Object.assign(d,{edad,correo:u.email.toLowerCase(),hoja:'Pendiente',pagos:[],avance:{},notas:[]});ref.set(d).then(()=>{f.remove();di(ya)},()=>di('No se pudieron guardar. Inténtalo de nuevo.'))};
-if(!editar)return $('v').append(f);const g=s.data(),x=f.elements;x.nac.value=g.nac||'';x.nac.onchange();for(const e of x){if(e.type==='checkbox')e.checked=(g[e.name]||[]).includes(e.value);else if(e.name&&g[e.name]!=null)e.value=g[e.name]}f.querySelector('button').textContent='Guardar cambios';$('perfil').replaceChildren(f)},()=>di('No pude cargar tus datos.'))}
+if(!editar)return $('v').append(f);const g=s.data(),x=f.elements;x.nac.value=g.nac||'';x.nac.onchange();for(const e of x){if(e.type==='checkbox')e.checked=(g[e.name]||[]).includes(e.value);else if(e.name&&g[e.name]!=null)e.value=g[e.name]}f.querySelector('button').textContent='Guardar cambios';$('perfil').replaceChildren(f)}).catch(()=>di('No pude cargar tus datos.'))}
 au.onAuthStateChanged(ver);
 </script><style>
 body:has(#f[hidden]) header{display:flex;flex-direction:row;align-items:center;justify-content:space-between;position:relative;background:none;box-shadow:none;border-radius:0;padding:8px 0;min-height:64px}

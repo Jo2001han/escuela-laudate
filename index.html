@@ -191,7 +191,7 @@ $('vercal').onclick=()=>{ym=hoy().slice(0,7);dia=null;$('home').hidden=true;$('c
 $('volver').onclick=()=>{$('cal').hidden=true;$('home').hidden=false};
 $('ver').onclick=()=>{const abrir=$('list').hidden;$('ver').setAttribute('aria-expanded',abrir);if(!abrir){for(const i of['q','fh','fi','fp'])$(i).value=''}draw()};
 $('add').onclick=()=>abrirFicha(null);$('cancel').onclick=()=>show(false);
-$('f').onsubmit=async e=>{e.preventDefault();const fd=new FormData(e.target),d=Object.fromEntries(fd);d.ins=fd.getAll('ins');d.hor=fd.getAll('hor');const old=edit?(all.find(x=>x.id===edit.id)||edit):{};d.pagos=old.pagos||[];d.avance=old.avance||{};d.notas=old.notas||[];
+$('f').onsubmit=async e=>{e.preventDefault();const fd=new FormData(e.target),d=Object.fromEntries(fd);d.correo=(d.correo||'').trim().toLowerCase();d.ins=fd.getAll('ins');d.hor=fd.getAll('hor');const old=edit?(all.find(x=>x.id===edit.id)||edit):{};d.pagos=old.pagos||[];d.avance=old.avance||{};d.notas=old.notas||[];
 const id=edit?edit.id:'s'+Date.now();if(await save(()=>col.doc(id).set(d)))show(false)};
 $('csv').onclick=async()=>{const k=['correo','nombre','apellido','edad','tel','wa','dir','ins','hor','pago','fam','par','emer','hoja','pagos'];
 const c=v=>{let t=String(v??'');if(/^[=+\-@]/.test(t))t="'"+t;return'"'+t.replace(/"/g,'""')+'"'};
