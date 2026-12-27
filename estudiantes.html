@@ -135,20 +135,29 @@ document.getElementById('salir').addEventListener('click',()=>perfil.replaceChil
 })();
 </script>
 <script>
-(()=>{const db=firebase.firestore(),p=document.getElementById('practica');
-const SES=['Cifrado americano','Sostenidos','Bemoles','Componer acordes mayores','Componer acordes menores','Práctica','Inversiones','Melodías'],VOZ=['Postura y relajación','Respiración diafragmática','Calentamiento suave','Afinación','Vocalización (A, E, I, O, U)','Resonancia y proyección','Dicción y articulación','Extensión de la voz','Ritmo y fraseo','Interpretación y canto en grupo'];
+(()=>{const db=firebase.firestore(),p=document.getElementById('practica');document.getElementById('v').before(p);
+const CICLOS=['Cifrado americano','Sostenidos','Bemoles','Componer acordes mayores','Componer acordes menores','Práctica','Inversiones','Melodías'],JUEGO='/Melod-asfranciscanas/';
 const nodo=(t,x)=>{const e=document.createElement(t);if(x)e.textContent=x;return e};
-firebase.auth().onAuthStateChanged(async u=>{p.replaceChildren();if(!u||!u.emailVerified)return;try{
-const correo=u.email.toLowerCase(),ref=db.collection('progreso').doc(correo);
-let d=(await db.collection('portal').doc(correo).get()).data()||(await db.collection('estudiantes').doc(u.uid).get()).data();if(!d)return;
-const hechos=(await ref.get()).data()?.hechos||{},nombre=((d.nombre||'')+' '+(d.apellido||'')).trim();
-p.append(nodo('h2','Mi avance'),nodo('p','Marca cada tema cuando lo domines.'));
-for(const i of d.ins||[]){const fs=nodo('fieldset');fs.append(nodo('legend',i));
-for(const t of i==='Voz'?VOZ:i==='Percusión'?[]:SES){const k=i+': '+t,l=nodo('label'),c=nodo('input');c.type='checkbox';c.checked=!!hechos[k];
-c.onchange=async()=>{c.disabled=true;const antes=hechos[k];if(c.checked)hechos[k]=new Date().toISOString();else delete hechos[k];
-try{await ref.set({nombre,hechos})}catch(e){if(antes)hechos[k]=antes;else delete hechos[k];c.checked=!!antes;alert('No se pudo guardar: '+(e.code||e.message))}c.disabled=false};
-l.append(c,' '+t);fs.append(l)}
-if(i==='Percusión')fs.append(nodo('p','Temas próximamente.'));p.append(fs)}
+let pagina;const cerrar=()=>{if(pagina){pagina.remove();pagina=null}};
+firebase.auth().onAuthStateChanged(async u=>{cerrar();p.replaceChildren();if(!u||!u.emailVerified)return;try{
+const correo=u.email.toLowerCase(),ref=db.collection('progreso').doc(correo),llave='ciclo1:'+correo;
+const d=(await db.collection('portal').doc(correo).get()).data()||(await db.collection('estudiantes').doc(u.uid).get()).data();if(!d)return;
+const hechos=(await ref.get()).data()?.hechos||{},nombre=((d.nombre||'')+' '+(d.apellido||'')).trim(),META='Ciclo 1: Cifrado americano';
+let n={q:0,c:0};try{n=JSON.parse(localStorage.getItem(llave))||n}catch(e){}
+const pintar=()=>{p.replaceChildren(nodo('h2','Avance musical'));const t=nodo('div');t.className='temas';
+CICLOS.forEach((c,i)=>{const listo=i===0&&hechos[META],libre=i===0||(i===1&&hechos[META]);
+const b=nodo('button',(listo?'✅ ':libre?'🎸 ':'🔒 ')+'Ciclo '+(i+1)+': '+c+(i===0&&!listo?` (preguntas ${Math.min(n.q,2)}/2, unir ${Math.min(n.c,2)}/2)`:i===1&&libre?' (juego próximamente)':''));
+b.type='button';b.disabled=i!==0;if(libre)b.style.cssText='opacity:1;border-style:solid';if(i===0)b.onclick=jugar;t.append(b)});p.append(t)};
+const guardar=async()=>{try{localStorage.setItem(llave,JSON.stringify(n))}catch(e){}
+if(n.q>=2&&n.c>=2&&!hechos[META]){hechos[META]=new Date().toISOString();try{await ref.set({nombre,hechos});alert('¡Superaste el ciclo 1!')}catch(e){delete hechos[META];alert('No se pudo guardar: '+(e.code||e.message))}}pintar()};
+function jugar(){cerrar();pagina=nodo('div');pagina.style.cssText='position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;background:var(--bg);padding-top:env(safe-area-inset-top)';
+const v=nodo('button','Volver a Laudate'),f=nodo('iframe');v.type='button';v.onclick=cerrar;f.src=JUEGO;f.title='Juego de cifrado americano';f.style.cssText='flex:1;border:0;width:100%';
+f.onload=()=>{let vq=false,vc=false;const doc=f.contentDocument;doc.addEventListener('click',()=>setTimeout(()=>{
+const fin=doc.getElementById('pFinal'),cab=doc.getElementById('cabResultado');if(!fin||!cab)return;
+if(fin.hidden)vq=false;else if(!vq){vq=true;if(parseInt(doc.getElementById('notaFinal').textContent)>=8){n.q++;guardar()}}
+if(cab.hidden)vc=false;else if(!vc&&cab.classList.contains('ok')){vc=true;n.c++;guardar()}},0))};
+pagina.append(v,f);document.body.append(pagina)}
+pintar();if(n.q>=2&&n.c>=2)guardar();
 }catch(e){p.append(nodo('p','No pude cargar tu avance.'))}})})();
 </script>
 </body></html>
