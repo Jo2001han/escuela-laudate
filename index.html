@@ -255,4 +255,15 @@ $('vercal').addEventListener('click',()=>izq.hidden=true);
 $('vercal').addEventListener('click',e=>{if(!$('cal').hidden){e.stopImmediatePropagation();$('volver').click();izq.hidden=true}else{alum.hidden=true;inst.hidden=false}},true);
 })();
 </script>
+<script>
+(()=>{const h=document.querySelector('header'),panel=document.createElement('div'),b=document.createElement('button');
+panel.className='menu';panel.hidden=true;b.type='button';b.className='ico';b.textContent='🔔';b.setAttribute('aria-label','Notificaciones');
+h.prepend(b);h.after(panel);let off,ultimo='';
+const leido=()=>{try{return localStorage.getItem('visto')||''}catch(e){return''}};
+b.onclick=()=>{panel.hidden=!panel.hidden;if(!panel.hidden){try{localStorage.setItem('visto',ultimo)}catch(e){}b.textContent='🔔'}};
+firebase.auth().onAuthStateChanged(u=>{if(off)off();panel.replaceChildren();panel.hidden=true;if(!u||!u.emailVerified||u.email!==PROFESOR)return;
+off=firebase.firestore().collection('progreso').onSnapshot(q=>{const n=[];q.forEach(x=>{const d=x.data();for(const[k,f]of Object.entries(d.hechos||{}))n.push([String(f),(d.nombre||x.id)+' completó '+k])});
+n.sort((a,c)=>c[0].localeCompare(a[0]));ultimo=n[0]?n[0][0]:'';const nuevas=n.filter(x=>x[0]>leido()).length;b.textContent=nuevas?'🔔'+nuevas:'🔔';
+panel.replaceChildren(...(n.length?n.slice(0,30):[['','Aún no hay avances.']]).map(([f,t])=>{const e=document.createElement('div');e.textContent=t+(f?' ('+new Date(f).toLocaleDateString('es-CO')+')':'');return e}))},()=>{panel.textContent='No pude cargar los avances. Revisa las reglas de Firebase.'})})})();
+</script>
 </body></html>
