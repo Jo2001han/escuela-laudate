@@ -220,4 +220,39 @@ function cerrarVoz(){parar();try{speechSynthesis.cancel()}catch(e){}$('vp').hidd
 $('voz').onclick=()=>{vi=0;$('vp').hidden=false;$('voz').hidden=true;preguntar()};
 $('vn').onclick=()=>paso(1);$('vb').onclick=()=>paso(-1);$('vx').onclick=cerrarVoz;
 (async()=>{try{dic=await window.claude?.use('dictation')}catch(e){}$('vm').hidden=!dic;if(dic)dic.onFinal(({text})=>{texto=(texto+' '+text).trim();poner(texto)})})();
-</script></body></html>
+</script><style>
+body:has(#login[hidden]) header{display:flex;flex-direction:row;align-items:center;gap:8px;padding:8px 0;position:relative}
+body:has(#login[hidden]) header h1{flex:1;text-align:left;border:0;font-size:28px;padding:0 6px}
+body:has(#login[hidden]) header::after{display:none}
+body:has(#login[hidden]) header img{order:9;width:64px;height:64px;cursor:pointer}
+.ico{width:48px;height:48px;padding:0;font-size:22px}
+body:has(#login:not([hidden])) .ico,body:has(#login:not([hidden])) .menu,body:has(#login:not([hidden])) #inst{display:none}
+.menu{display:flex;flex-direction:column;gap:10px;border:1px solid var(--line);border-radius:18px;padding:14px;margin:6px 0;background:var(--card)}
+.menu[hidden],#alum[hidden],#inst[hidden]{display:none}
+body:has(#login[hidden]) header h1{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);margin:0;padding:0;font-size:28px;white-space:nowrap}
+body:has(#login[hidden]) header img{margin-left:auto}
+.ico{display:inline-flex;align-items:center;justify-content:center;flex:none}
+#inst{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:28px 0;text-align:center;font:20px "Alegreya SC",serif}
+#inst div{border:1px solid var(--line);border-radius:22px;padding:22px 8px}
+#inst span{display:block;font-size:72px}
+</style>
+<script>
+(()=>{const $=i=>document.getElementById(i),h=document.querySelector('header'),logo=h.querySelector('img'),home=$('home');
+const nuevo=(tag,id,cls)=>{const e=document.createElement(tag);if(id)e.id=id;if(cls)e.className=cls;return e};
+const izq=nuevo('div',0,'menu'),der=nuevo('div',0,'menu'),alum=nuevo('div','alum'),inst=nuevo('div','inst');
+izq.hidden=der.hidden=alum.hidden=true;
+inst.innerHTML=[['🎸','Guitarra'],['🎹','Piano'],['🥁','Percusión'],['🎤','Voz']].map(([i,n])=>`<div><span aria-hidden="true">${i}</span>${n}</div>`).join('');
+for(const e of [$('add'),$('q'),$('fh').parentElement,$('ver').parentElement,$('list')])alum.append(e);
+const ver=alumnos=>{if(!$('cal').hidden)$('volver').click();alum.hidden=!alumnos;inst.hidden=alumnos;izq.hidden=der.hidden=true};
+const boton=(txt,nombre,fn)=>{const b=nuevo('button',0,'ico');b.type='button';b.textContent=txt;b.setAttribute('aria-label',nombre);b.onclick=fn;return b};
+const inicio=nuevo('button');inicio.type='button';inicio.textContent='Inicio';inicio.onclick=()=>ver(false);
+izq.append(inicio,$('tot'),$('vercal'));
+$('csv').textContent='Exportar respaldo';der.append($('imp').parentElement,$('csv'),$('salir'));
+home.append(inst,alum);h.after(izq,der);
+h.prepend(boton('☰','Plan económico y calendario',()=>{if(!home.hidden||!$('cal').hidden){izq.hidden=!izq.hidden;der.hidden=true}}),Object.assign(boton('','Estudiantes',()=>ver(true)),{innerHTML:'<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11.5V16c3 3 9 3 12 0v-4.5M22 9v6"/></svg>'}));
+logo.tabIndex=0;logo.alt='Opciones de la cuenta';logo.onclick=()=>{if($('login').hidden){der.hidden=!der.hidden;izq.hidden=true}};
+logo.onkeydown=e=>{if(e.key==='Enter')logo.click()};
+$('vercal').addEventListener('click',()=>izq.hidden=true);
+})();
+</script>
+</body></html>
