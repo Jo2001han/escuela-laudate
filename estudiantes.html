@@ -194,7 +194,7 @@ body:not(.abierto) .armar,body:has(#f:not([hidden])) .armar{display:none}
 <script>
 (()=>{const N=['C','C♯','D','D♯','E','F','F♯','G','G♯','A','A♯','B'],ES=['Do','Do♯','Re','Re♯','Mi','Fa','Fa♯','Sol','Sol♯','La','La♯','Si'];
 const nodo=(t,x,c)=>{const e=document.createElement(t);if(x)e.textContent=x;if(c)e.className=c;return e};
-const piano=()=>{let w='',k='';'CDEFGABCDEFGAB'.split('').forEach((l,i)=>{w+=`<rect x="${i*30}" y="0" width="30" height="100" fill="#fff" stroke="#333"/><text x="${i*30+15}" y="92" text-anchor="middle" font-size="15" font-weight="700" fill="#222">${l}</text>`;if('CDFGA'.includes(l))k+=`<rect x="${i*30+20}" y="0" width="20" height="60" fill="#222"/><text x="${i*30+30}" y="50" text-anchor="middle" font-size="10" fill="#fff">${l}♯</text>`});
+const piano=(on=[])=>{let w='',k='';'CDEFGABCDEFGAB'.split('').forEach((l,i)=>{const m=[0,2,4,5,7,9,11][i%7]+(i>6?12:0);w+=`<rect x="${i*30}" y="0" width="30" height="100" fill="${on.includes(m)?'#f2b84b':'#fff'}" stroke="#333"/><text x="${i*30+15}" y="92" text-anchor="middle" font-size="15" font-weight="700" fill="#222">${l}</text>`;if('CDFGA'.includes(l))k+=`<rect x="${i*30+20}" y="0" width="20" height="60" fill="${on.includes(m+1)?'#c2410c':'#222'}"/><text x="${i*30+30}" y="50" text-anchor="middle" font-size="10" fill="#fff">${l}♯</text>`});
 const d=nodo('div');d.innerHTML='<svg viewBox="-1 -1 422 102" role="img" aria-label="Piano en cifrado americano">'+w+k+'</svg>';return d.firstChild};
 const CLASES=[{t:'mayores',d:[0,4,7],f:'4 + 3'},{t:'menores',d:[0,3,7],f:'3 + 4'}];
 function abrir(c,alGanar){let paso=3,errores=0,fin=false;const w=nodo('div'),volver=nodo('button','Volver'),filas=nodo('div','','filas'),aviso=nodo('p'),notas=nodo('div','','notas2');w.id='tabla';volver.type='button';volver.onclick=()=>w.remove();aviso.setAttribute('role','status');aviso.style.textAlign='center';
@@ -202,9 +202,13 @@ const pintar=()=>{filas.replaceChildren(nodo('h2','Acordes '+c.t),nodo('p',`Fór
 N.forEach((n,r)=>{const fila=nodo('div','','fila');c.d.forEach((x,k)=>{const i=r*3+k,m=(r+x)%12,h=nodo('div',i<paso?N[m]+' · '+ES[m]:'?','hueco'+(i<paso?' listo':i===paso?' sigue':''));if(i===paso)actual=fila;fila.append(h)});filas.append(fila)});
 actual?.scrollIntoView({block:'nearest'});const r=Math.floor(paso/3),k=paso%3;
 aviso.textContent=(paso>=36?'¡Ganaste! ':k===0?`¿Qué nota sigue después de ${N[r-1]}?`:`Acorde de ${N[r]}: elige la ${k===1?'tercera':'quinta'}`)+` · Errores: ${errores} de 4`};
+const repaso=()=>{const caja=nodo('div','','filas'),sig=nodo('button','SIGUIENTE RETO');caja.append(nodo('h2','¡Ganaste! Acordes '+c.t),nodo('p','Mira cómo queda cada acorde en el piano y practícalo.'));
+N.forEach((n,r)=>{const t=nodo('h3',`${ES[r]}${c.t==='menores'?' menor':' mayor'} (${n}${c.t==='menores'?'m':''}): ${c.d.map(x=>N[(r+x)%12]).join(' · ')}`);t.style.textAlign='center';caja.append(t,piano(c.d.map(x=>r+x)))});
+sig.type='button';sig.style.cssText='width:100%;min-height:80px;font-size:28px;font-weight:700;border-radius:24px;margin:20px 0;background:var(--mad);color:#fff;flex:none';
+sig.onclick=()=>{w.remove();document.getElementById('practica').scrollIntoView()};caja.append(sig);w.replaceChildren(volver,caja)};
 const empezar=()=>{paso=3;errores=0;fin=false;pintar()};
 const ganar=async()=>{fin=true;try{const u=firebase.auth().currentUser,db=firebase.firestore(),correo=u.email.toLowerCase(),d=(await db.collection('portal').doc(correo).get()).data()||(await db.collection('estudiantes').doc(u.uid).get()).data()||{};
-await db.collection('progreso').doc(correo).set({nombre:((d.nombre||'')+' '+(d.apellido||'')).trim(),hechos:{['Armar acordes '+c.t]:new Date().toISOString()}},{merge:true});alGanar()}catch(e){alert('Ganaste, pero no se pudo avisar al profesor: '+(e.code||e.message))}};
+await db.collection('progreso').doc(correo).set({nombre:((d.nombre||'')+' '+(d.apellido||'')).trim(),hechos:{['Armar acordes '+c.t]:new Date().toISOString()}},{merge:true});alGanar()}catch(e){alert('Ganaste, pero no se pudo avisar al profesor: '+(e.code||e.message))}repaso()};
 N.forEach((n,m)=>{const b=nodo('button',n+' · '+ES[m]);b.type='button';b.onclick=()=>{if(fin)return;const meta=(Math.floor(paso/3)+c.d[paso%3])%12;
 if(m===meta){paso++;pintar();if(paso>=36)ganar();return}errores++;b.classList.add('error');setTimeout(()=>b.classList.remove('error'),900);
 if(errores>4){fin=true;aviso.textContent='Te equivocaste más de 4 veces. Toca «Empezar de nuevo».'}else aviso.textContent=`Error, esa nota no es. Errores: ${errores} de 4`};notas.append(b)});
