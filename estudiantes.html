@@ -73,7 +73,7 @@ $('ya').onclick=async()=>{await au.currentUser.reload();await au.currentUser.get
 function ver(u){if(off)off();$('v').replaceChildren();$('f').hidden=!!u;$('ses').hidden=!u;$('ya').hidden=!u||u.emailVerified;
 if(!u)return di('');if(!u.emailVerified)return di('Te enviamos un enlace a tu correo. Ábrelo y toca “Ya confirmé mi correo”.');
 off=db.collection('portal').doc(u.email.toLowerCase()).onSnapshot(s=>{const d=s.data();$('v').replaceChildren();if(!d)return pedirDatos(u);di('');
-const hoy=new Date().toLocaleDateString('en-CA');$('v').append(el('h2',d.nombre),el('p',d.ins.join(', ')+' · '+d.hor.join(', ')),el('p',d.vence?'Mensualidad '+(hoy<=d.vence?'activa':'vencida')+', vence el '+fe(d.vence):'Sin mensualidad registrada'));
+const hoy=new Date().toLocaleDateString('en-CA');$('v').append(el('h2',d.nombre),el('p',d.ins.join(', ')+' · '+d.hor.join(', ')),el('p',d.vence&&hoy<=d.vence?'Mensualidad: pago el '+fe(d.mf||d.vence)+', termina el '+fe(d.vence):d.hf&&d.hf>(d.mf||'')?'Pago de hora: '+fe(d.hf):d.vence?'Mensualidad vencida: pago el '+fe(d.mf||d.vence)+', terminó el '+fe(d.vence):'Sin pago registrado'));
 },()=>di('No pude cargar tus datos.'))}
 function pedirDatos(u,editar){const ref=db.collection('estudiantes').doc(u.uid),ya='Tus datos ya le llegaron al profesor. Aquí verás tu avance.';
 ref.get().then(s=>s.exists||!editar?s:db.collection('estudiantes').where('correo','==',u.email.toLowerCase()).limit(1).get().then(q=>q.docs[0]||s)).then(s=>{if(au.currentUser!==u&&au.currentUser?.uid!==u.uid)return;if(!editar){$('v').replaceChildren();if(s.exists)return di(ya);di('Completa tus datos')}else if(!s.exists)return di('No encontré datos con este correo. Pide al profesor que lo revise.');

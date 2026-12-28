@@ -91,7 +91,7 @@ button.p{background:var(--mad);border-color:var(--mad);color:#fff}
 <div class="row"><button class="p">Guardar</button><button type="button" id="cancel">Cancelar</button></div></form>
 </main><script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script><script src="firebase-config.js"></script><script>
 (()=>{const au=firebase.auth(),db=firebase.firestore(),ref=db.collection('estudiantes'),mails={};
-const portal=(c,d)=>{const L={Guitarra:CICLOS,Piano:CICLOS,Voz:VOZ};return{nombre:d.nombre+' '+d.apellido,ins:d.ins||[],hor:d.hor||[],vence:vence(d.pagos||[])||'',hasta:accesoHasta(d.pagos||[]),notas:d.notas||[],
+const portal=(c,d)=>{const L={Guitarra:CICLOS,Piano:CICLOS,Voz:VOZ};return{nombre:d.nombre+' '+d.apellido,ins:d.ins||[],hor:d.hor||[],vence:vence(d.pagos||[])||'',mf:[...(d.pagos||[])].reverse().find(p=>!p.h&&p.v>=30000)?.f||'',hf:[...(d.pagos||[])].reverse().find(p=>p.h||p.v<30000)?.f||'',hasta:accesoHasta(d.pagos||[]),notas:d.notas||[],
 avance:(d.ins||[]).filter(i=>L[i]).map(i=>({i,e:L[i].map((t,n)=>({t,f:marcas(d,i)[i==='Voz'?n:'c'+n]||''}))}))}};
 window.CICLOS=['Cifrado americano','Tono y semitono','Bemoles y sostenidos','Acordes mayores','Acordes menores','Armar acordes mayores','Armar acordes menores','Práctica','Inversiones','Melodías'];
 window.marcas=(s,i)=>{const a={...((s.avance||{})[i]||{})};if(i==='Voz')return a;
