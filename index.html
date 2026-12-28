@@ -89,7 +89,7 @@ button.p{background:var(--mad);border-color:var(--mad);color:#fff}
 <label>Nombre del familiar<input name="fam"></label><label>Parentesco<input name="par"></label><label>Número de emergencia<input name="emer" type="tel"></label>
 <label>Hoja de firma<select name="hoja"><option>Pendiente</option><option>Entregada</option></select></label>
 <div class="row"><button class="p">Guardar</button><button type="button" id="cancel">Cancelar</button></div></form>
-</main><script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script><script src="firebase-config.js"></script><script>
+</main><script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-storage-compat.js"></script><script src="firebase-config.js"></script><script>
 (()=>{const au=firebase.auth(),db=firebase.firestore(),ref=db.collection('estudiantes'),mails={};
 const portal=(c,d)=>{const L={Guitarra:CICLOS,Piano:CICLOS,Voz:VOZ};return{nombre:d.nombre+' '+d.apellido,ins:d.ins||[],hor:d.hor||[],vence:vence(d.pagos||[])||'',mf:[...(d.pagos||[])].reverse().find(p=>!p.h&&p.v>=30000)?.f||'',hf:[...(d.pagos||[])].reverse().find(p=>p.h||p.v<30000)?.f||'',hasta:accesoHasta(d.pagos||[]),notas:d.notas||[],
 avance:(d.ins||[]).filter(i=>L[i]).map(i=>({i,e:L[i].map((t,n)=>({t,f:marcas(d,i)[i==='Voz'?n:'c'+n]||''}))}))}};
@@ -296,4 +296,5 @@ t.onkeydown=e=>{if(e.key==='Enter')t.click()};
 t.onclick=()=>{if(!$('login').hidden)return;if(!$('f').hidden)$('cancel').click();if(!$('cal').hidden)$('volver').click();
 if($('alum')){$('alum').hidden=true;$('inst').hidden=false}document.querySelectorAll('.menu').forEach(m=>m.hidden=true);scrollTo(0,0)}})();
 </script>
+<script src="muro.js"></script>
 </body></html>

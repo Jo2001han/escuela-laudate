@@ -60,7 +60,7 @@ body,input,select,button{text-transform:uppercase}input[type=email],input[type=p
 <div class="row"><button type="button" class="p" id="goo">Continuar con Google</button></div>
 <div class="row"><button class="p">Entrar</button><button type="button" id="reg">Crear cuenta</button><button type="button" id="olv">¿Olvidaste tu contraseña?</button></div></form>
 <div class="row" id="ses" hidden><button id="ya">Ya confirmé mi correo</button><button id="salir">Cerrar sesión</button></div>
-<div id="v"></div></main><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script><script src="firebase-config.js"></script><script>
+<div id="v"></div></main><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-storage-compat.js"></script><script src="firebase-config.js"></script><script>
 const $=id=>document.getElementById(id),au=firebase.auth(),db=firebase.firestore();au.languageCode='es';let off;
 const el=(t,x,c)=>{const e=document.createElement(t);e.textContent=x||'';if(c)e.className=c;return e},fe=f=>f.split('-').reverse().join('/'),di=t=>$('msg').textContent=t;
 const mal=()=>di('No se pudo. Revisa tu correo y contraseña.');
@@ -303,4 +303,5 @@ if(!u||!u.emailVerified)return;parar=firebase.firestore().collection('portal').d
 setInterval(revisar,15000);document.addEventListener('visibilitychange',revisar);
 })();
 </script>
+<script src="muro.js"></script>
 </body></html>
