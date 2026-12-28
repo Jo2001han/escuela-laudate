@@ -220,4 +220,23 @@ window.armarAcordes=(i,alGanar,ya)=>abrir(CLASES[i],alGanar,ya);
 document.getElementById('salir').addEventListener('click',()=>document.getElementById('tabla')?.remove());
 })();
 </script>
+<style>
+#profe{width:48px;height:48px;padding:0;flex:none;margin-right:auto;margin-left:8px;display:inline-flex;align-items:center;justify-content:center}
+body:has(#f:not([hidden])) #profe{display:none}
+#hist{position:fixed;inset:0;z-index:60;overflow:auto;background:var(--bg);padding:calc(env(safe-area-inset-top) + 14px) 18px 40px;text-transform:none;text-align:center}
+#hist *{text-transform:none}#hist p{font-size:19px;line-height:1.55;max-width:600px;margin:14px auto;text-align:left}
+#hist video{width:100%;max-width:640px;border-radius:18px;margin:16px auto;display:block}
+</style>
+<script>
+(()=>{const h=document.querySelector('header'),tres=document.getElementById('tres');
+const b=document.createElement('button');b.id='profe';b.type='button';b.setAttribute('aria-label','Profesor');
+b.innerHTML='<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="7" r="3"/><path d="M2.5 21v-3a5.5 5.5 0 0 1 11 0v3"/><path d="M13 4h8v10h-5M13 12l5-4"/></svg>';
+tres.after(b);
+const cerrar=()=>document.getElementById('hist')?.remove();
+b.onclick=()=>{cerrar();const w=document.createElement('div');w.id='hist';
+w.innerHTML='<button type="button" class="volver">Volver</button><h2>Profesor</h2><button type="button" class="p quien" style="min-height:70px;font-size:22px;border-radius:99px;padding:0 28px">Profesor Joan Alexander</button><div class="relato" hidden><p>Joan Alexander es un joven de 25 años que estuvo 5 años como misionero en varias partes de Colombia, con la misión de enseñar música.</p><p>Entre otros lugares, enseñó en La Guajira, en el Chocó y en Ibagué.</p><p>La música ha sido una forma de ayudar a que muchos jóvenes no entren en grupos paramilitares ni caigan en vicios, y a que encuentren su proyecto de vida.</p><p>También se han conformado equipos de música para crearle música a Dios.</p><video controls playsinline preload="metadata" src="profesor.mp4"></video><h2>¡Anímate!</h2><p style="text-align:center">Haz que la música te acerque a Dios y te ayude a encontrar tu propósito de vida.</p></div>';
+w.querySelector('.volver').onclick=cerrar;w.querySelector('.quien').onclick=()=>{const r=w.querySelector('.relato');r.hidden=!r.hidden;if(r.hidden)w.querySelector('video').pause()};document.body.append(w)};
+document.getElementById('salir').addEventListener('click',cerrar);
+})();
+</script>
 </body></html>
