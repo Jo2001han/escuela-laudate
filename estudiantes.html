@@ -153,7 +153,7 @@ const cuenta=hecho||!juego?'':[`preguntas ${x('q')}, unir ${x('c')}`,`superado $
 const b=nodo('button',(hecho?'✅ ':libre?'🎸 ':'🔒 ')+'Ciclo '+(i+1)+': '+c+(cuenta?` (${cuenta})`:'')+(i===5&&libre?' (juego próximamente)':''));
 b.type='button';b.disabled=!juego;if(libre)b.style.cssText='opacity:1;border-style:solid';if(juego)b.onclick=()=>jugar(i);t.append(b)});p.append(t)};
 const guardar=async()=>{try{localStorage.setItem(llave,JSON.stringify(n))}catch(e){}
-if(n.q>=2&&n.c>=2&&!hechos[META]){hechos[META]=new Date().toISOString();try{await ref.set({nombre,hechos});0}catch(e){delete hechos[META];alert('No se pudo guardar: '+(e.code||e.message))}}if((n.s||0)>=2&&!hechos[META2]){hechos[META2]=new Date().toISOString();try{await ref.set({nombre,hechos});0}catch(e){delete hechos[META2];alert('No se pudo guardar: '+(e.code||e.message))}}if(n.so>=2&&n.be>=2&&!hechos[META3]){hechos[META3]=new Date().toISOString();try{await ref.set({nombre,hechos});0}catch(e){delete hechos[META3];alert('No se pudo guardar: '+(e.code||e.message))}}for(const[k,i]of[['may',3],['men',4]])if(n[k]>=2&&!hechos[METAS[i]]){hechos[METAS[i]]=new Date().toISOString();try{await ref.set({nombre,hechos});0}catch(e){delete hechos[METAS[i]];alert('No se pudo guardar: '+(e.code||e.message))}}pintar()};
+if(n.q>=2&&n.c>=2&&!hechos[META]){hechos[META]=new Date().toISOString();try{await ref.set({nombre,hechos},{merge:true});0}catch(e){delete hechos[META];alert('No se pudo guardar: '+(e.code||e.message))}}if((n.s||0)>=2&&!hechos[META2]){hechos[META2]=new Date().toISOString();try{await ref.set({nombre,hechos},{merge:true});0}catch(e){delete hechos[META2];alert('No se pudo guardar: '+(e.code||e.message))}}if(n.so>=2&&n.be>=2&&!hechos[META3]){hechos[META3]=new Date().toISOString();try{await ref.set({nombre,hechos},{merge:true});0}catch(e){delete hechos[META3];alert('No se pudo guardar: '+(e.code||e.message))}}for(const[k,i]of[['may',3],['men',4]])if(n[k]>=2&&!hechos[METAS[i]]){hechos[METAS[i]]=new Date().toISOString();try{await ref.set({nombre,hechos},{merge:true});0}catch(e){delete hechos[METAS[i]];alert('No se pudo guardar: '+(e.code||e.message))}}pintar()};
 function avisar(i,gano){const r=k=>Math.max(0,2-(n[k]||0)),falta=[r('q')+r('c'),r('s'),r('so')+r('be'),r('may'),r('men')][i];
 const actual=pagina,caja=nodo('div'),b=nodo('button','Volver al menú de juegos');
 caja.style.cssText='position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:24px;text-align:center;background:var(--bg)';
@@ -176,5 +176,42 @@ if(cab.hidden)vc=false;else if(!vc){vc=true;const g=cab.classList.contains('ok')
 pagina.append(v,f);document.body.append(pagina)}
 pintar();if((n.q>=2&&n.c>=2)||n.s>=2||(n.so>=2&&n.be>=2)||n.may>=2||n.men>=2)guardar();
 }catch(e){p.append(nodo('p','No pude cargar tu avance.'))}})})();
+</script>
+<style>
+.armar{width:100%;min-height:60px;border-radius:18px;margin:0 0 16px}
+body:not(.abierto) .armar,body:has(#f:not([hidden])) .armar{display:none}
+#tabla svg{width:100%;max-width:520px;height:auto;margin:6px auto;display:block;flex:none}
+#tabla{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;background:var(--bg);padding:calc(env(safe-area-inset-top) + 10px) 12px 10px}
+#tabla .filas{flex:1;overflow:auto}
+#tabla .fila{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0}
+#tabla .hueco{border:1px solid var(--line);border-radius:12px;min-height:46px;display:flex;align-items:center;justify-content:center;font-weight:700}
+#tabla .sigue{border:2px solid var(--oro)}
+#tabla .listo{background:#d9f0df;color:#14532d}
+#tabla .notas2{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+#tabla .notas2 button{min-height:52px;line-height:1.1}
+#tabla button.error{background:#c62828;color:#fff}
+</style>
+<script>
+(()=>{const N=['C','C♯','D','D♯','E','F','F♯','G','G♯','A','A♯','B'],ES=['Do','Do♯','Re','Re♯','Mi','Fa','Fa♯','Sol','Sol♯','La','La♯','Si'];
+const nodo=(t,x,c)=>{const e=document.createElement(t);if(x)e.textContent=x;if(c)e.className=c;return e};
+const piano=()=>{let w='',k='';'CDEFGABCDEFGAB'.split('').forEach((l,i)=>{w+=`<rect x="${i*30}" y="0" width="30" height="100" fill="#fff" stroke="#333"/><text x="${i*30+15}" y="92" text-anchor="middle" font-size="15" font-weight="700" fill="#222">${l}</text>`;if('CDFGA'.includes(l))k+=`<rect x="${i*30+20}" y="0" width="20" height="60" fill="#222"/><text x="${i*30+30}" y="50" text-anchor="middle" font-size="10" fill="#fff">${l}♯</text>`});
+const d=nodo('div');d.innerHTML='<svg viewBox="-1 -1 422 102" role="img" aria-label="Piano en cifrado americano">'+w+k+'</svg>';return d.firstChild};
+const CLASES=[{t:'mayores',d:[0,4,7],f:'4 + 3'},{t:'menores',d:[0,3,7],f:'3 + 4'}];
+function abrir(c){let paso=3,errores=0,fin=false;const w=nodo('div'),volver=nodo('button','Volver'),filas=nodo('div','','filas'),aviso=nodo('p'),notas=nodo('div','','notas2');w.id='tabla';volver.type='button';volver.onclick=()=>w.remove();aviso.setAttribute('role','status');aviso.style.textAlign='center';
+const pintar=()=>{filas.replaceChildren(nodo('h2','Acordes '+c.t),nodo('p',`Fórmula en semitonos: ${c.f}. Do ya está hecho. Máximo 4 errores.`));let actual;
+N.forEach((n,r)=>{const fila=nodo('div','','fila');c.d.forEach((x,k)=>{const i=r*3+k,m=(r+x)%12,h=nodo('div',i<paso?N[m]+' · '+ES[m]:'?','hueco'+(i<paso?' listo':i===paso?' sigue':''));if(i===paso)actual=fila;fila.append(h)});filas.append(fila)});
+actual?.scrollIntoView({block:'nearest'});const r=Math.floor(paso/3),k=paso%3;
+aviso.textContent=(paso>=36?'¡Ganaste! ':k===0?`¿Qué nota sigue después de ${N[r-1]}?`:`Acorde de ${N[r]}: elige la ${k===1?'tercera':'quinta'}`)+` · Errores: ${errores} de 4`};
+const empezar=()=>{paso=3;errores=0;fin=false;pintar()};
+const ganar=async()=>{fin=true;try{const u=firebase.auth().currentUser,db=firebase.firestore(),correo=u.email.toLowerCase(),d=(await db.collection('portal').doc(correo).get()).data()||(await db.collection('estudiantes').doc(u.uid).get()).data()||{};
+await db.collection('progreso').doc(correo).set({nombre:((d.nombre||'')+' '+(d.apellido||'')).trim(),hechos:{['Armar acordes '+c.t]:new Date().toISOString()}},{merge:true})}catch(e){alert('Ganaste, pero no se pudo avisar al profesor: '+(e.code||e.message))}};
+N.forEach((n,m)=>{const b=nodo('button',n+' · '+ES[m]);b.type='button';b.onclick=()=>{if(fin)return;const meta=(Math.floor(paso/3)+c.d[paso%3])%12;
+if(m===meta){paso++;pintar();if(paso>=36)ganar();return}errores++;b.classList.add('error');setTimeout(()=>b.classList.remove('error'),900);
+if(errores>4){fin=true;aviso.textContent='Te equivocaste más de 4 veces. Toca «Empezar de nuevo».'}else aviso.textContent=`Error, esa nota no es. Errores: ${errores} de 4`};notas.append(b)});
+const otra=nodo('button','Empezar de nuevo');otra.type='button';otra.onclick=empezar;
+w.append(volver,filas,aviso,piano(),notas,otra);document.body.append(w);pintar()}
+const antes=document.getElementById('v');for(const c of CLASES){const b=nodo('button','🎹 Arma los acordes '+c.t);b.className='armar';b.type='button';b.onclick=()=>abrir(c);antes.before(b)}
+document.getElementById('salir').addEventListener('click',()=>document.getElementById('tabla')?.remove());
+})();
 </script>
 </body></html>
