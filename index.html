@@ -91,8 +91,13 @@ button.p{background:var(--mad);border-color:var(--mad);color:#fff}
 <div class="row"><button class="p">Guardar</button><button type="button" id="cancel">Cancelar</button></div></form>
 </main><script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script><script src="firebase-config.js"></script><script>
 (()=>{const au=firebase.auth(),db=firebase.firestore(),ref=db.collection('estudiantes'),mails={};
-const portal=(c,d)=>{const L={Guitarra:SES,Piano:SES,Voz:VOZ};return{nombre:d.nombre+' '+d.apellido,ins:d.ins||[],hor:d.hor||[],vence:vence(d.pagos||[])||'',notas:d.notas||[],
-avance:(d.ins||[]).filter(i=>L[i]).map(i=>({i,e:L[i].map((t,n)=>({t,f:((d.avance||{})[i]||{})[n]||''}))}))}};
+const portal=(c,d)=>{const L={Guitarra:CICLOS,Piano:CICLOS,Voz:VOZ};return{nombre:d.nombre+' '+d.apellido,ins:d.ins||[],hor:d.hor||[],vence:vence(d.pagos||[])||'',notas:d.notas||[],
+avance:(d.ins||[]).filter(i=>L[i]).map(i=>({i,e:L[i].map((t,n)=>({t,f:marcas(d,i)[i==='Voz'?n:'c'+n]||''}))}))}};
+window.CICLOS=['Cifrado americano','Tono y semitono','Bemoles y sostenidos','Acordes mayores','Acordes menores','Armar acordes mayores','Armar acordes menores','Práctica','Inversiones','Melodías'];
+window.marcas=(s,i)=>{const a={...((s.avance||{})[i]||{})};if(i==='Voz')return a;
+const pon=(n,f)=>{if(f&&!a['c'+n])a['c'+n]=f};
+for(const[v,n]of[[0,0],[3,3],[4,4],[5,7],[6,8],[7,9]]){pon(n,a[v]);delete a[v]}
+if(a[1]&&a[2]){pon(2,a[2]);delete a[1];delete a[2]}return a};
 const col={doc:id=>ref.doc(id),onSnapshot:(ok,mal)=>ref.onSnapshot(s=>{for(const ch of s.docChanges()){const id=ch.doc.id,d=ch.doc.data(),c=ch.type==='removed'?'':(d.correo||'').trim().toLowerCase();
 const w=[];if(mails[id]&&mails[id]!==c)w.push(db.collection('portal').doc(mails[id]).delete());if(c)w.push(db.collection('portal').doc(c).set(portal(c,d)));mails[id]=c;
 Promise.all(w).catch(()=>document.getElementById('msg').textContent='No se pudo actualizar la vista de un estudiante.')}ok(s)},mal)};
@@ -101,9 +106,27 @@ document.getElementById('login').onsubmit=e=>{e.preventDefault();const f=e.targe
 const google=()=>{const p=new firebase.auth.GoogleAuthProvider();p.setCustomParameters({prompt:'select_account'});return firebase.auth().signInWithPopup(p)};document.getElementById('goo').onclick=()=>google().then(r=>{if(r.user.email!==PROFESOR)alert('Entraste como '+r.user.email+', que no es el correo del profesor.')}).catch(e=>{document.getElementById('msg').textContent='Error de Google: '+e.code});
 document.getElementById('salir').onclick=()=>au.signOut().then(()=>location.reload());
 const downloads={save:async({filename,data})=>{const a=document.createElement('a');a.href=URL.createObjectURL(data instanceof Blob?data:new Blob([data],{type:'text/csv;charset=utf-8'}));a.download=filename;document.body.append(a);a.click();a.remove()}};
-document.getElementById('imp').onchange=async e=>{const t=(await e.target.files[0].text()).replace(/^\ufeff/,'');const filas=t.split('\n').map(l=>[...l.matchAll(/"((?:[^"]|"")*)"/g)].map(m=>m[1].replace(/""/g,'"').replace(/^'/,'')));const k=filas.shift();await listo;
-let n=0;for(const r of filas){if(!r.length)continue;const d={};k.forEach((x,j)=>d[x]=r[j]||'');for(const x of['ins','hor'])d[x]=d[x]?d[x].split(' | '):[];d.pagos=d.pagos?d.pagos.split(' | ').map(p=>{const[f,v]=p.split(': ');return +v<30000?{f,v:+v,h:+v/3000}:{f,v:+v}}):[];await ref.doc('i'+d.nombre+d.apellido+d.tel).set(d);n++}alert(n+' estudiantes importados')};
-window.claude={use:async n=>({db:{collection:()=>col},user:{id:()=>listo},downloads})[n]||null};})();
+document.getElementById('imp').onchange=async e=>{const campo=e.target;try{const t=(await campo.files[0].text()).replace(/^\ufeff/,'');
+const filas=t.split('\n').map(l=>[...l.matchAll(/"((?:[^"]|"")*)"/g)].map(m=>m[1].replace(/""/g,'"').replace(/^'/,'')));const k=filas.shift();await listo;
+const igual=x=>[x.nombre,x.apellido,x.tel].map(v=>String(v||'').trim().toLowerCase()).join('|');
+let n=0;for(const r of filas){if(!r.length)continue;const d={};k.forEach((x,j)=>d[x]=r[j]||'');
+for(const x of['ins','hor'])d[x]=d[x]?d[x].split(' | '):[];
+const completo=(d.pagos||'').startsWith('[');
+d.pagos=completo?JSON.parse(d.pagos):d.pagos?d.pagos.split(' | ').map(p=>{const[f,v]=p.split(': ');return +v===30000?{f,v:+v}:{f,v:+v,h:+v/3000}}):[];
+for(const x of['avance','notas'])if(d[x])d[x]=JSON.parse(d[x]);else delete d[x];
+const ya=all.find(x=>x.id===d.id)||all.find(x=>igual(x)===igual(d));
+const id=ya?ya.id:d.id||('i'+d.nombre+d.apellido+d.tel).replace(/\//g,'-');delete d.id;
+if(ya){for(const x of Object.keys(d))if(d[x]===''||(Array.isArray(d[x])&&!d[x].length))delete d[x];
+for(const x of['pagos','notas'])if((ya[x]||[]).length&&(!completo||(d[x]||[]).length<=ya[x].length))delete d[x]}
+await ref.doc(id).set(d,{merge:true});n++}
+alert(n+' estudiantes importados')}catch(err){alert('No se pudo importar el respaldo: '+(err.code||err.message))}campo.value=''};
+const Rec=window.SpeechRecognition||window.webkitSpeechRecognition;let dictado=null;
+if(Rec){const r=new Rec();let cb=()=>{};r.lang='es-CO';r.interimResults=false;
+r.onresult=ev=>cb({text:ev.results[ev.resultIndex][0].transcript});
+r.onend=()=>{oyendo=false;document.getElementById('vm').textContent='Responder'};
+r.onerror=()=>{document.getElementById('vr').textContent='No te pude escuchar. Toca “Responder” otra vez o escribe la respuesta.'};
+dictado={start:async()=>r.start(),stop:async()=>r.stop(),onFinal:f=>{cb=f}}}
+window.claude={use:async n=>({db:{collection:()=>col},user:{id:()=>listo},downloads,dictation:dictado})[n]||null};})();
 </script>
 <script>
 const $=id=>document.getElementById(id);
@@ -151,11 +174,10 @@ row.append(btn(av===s.id?'Cerrar avance':'Avance musical',()=>{av=av===s.id?null
 if(av===s.id)a.append(avance(s));
 return a}
 let av=null;
-const SES=['Cifrado americano','Sostenidos','Bemoles','Componer acordes mayores','Componer acordes menores','Práctica','Inversiones','Melodías'];
 const VOZ=['Postura y relajación','Respiración diafragmática','Calentamiento suave','Afinación','Vocalización (A, E, I, O, U)','Resonancia y proyección','Dicción y articulación','Extensión de la voz','Ritmo y fraseo','Interpretación y canto en grupo'];
 function avance(s){const box=el('div');
-for(const i of['Guitarra','Piano','Voz']){if(!(s.ins||[]).includes(i))continue;const L=i==='Voz'?VOZ:SES;const hechas={...((s.avance||{})[i]||{})};const fs=el('fieldset');fs.append(el('legend',i+': '+Object.keys(hechas).length+' de '+L.length+' sesiones'));
-L.forEach((t,n)=>{const l=el('label'),c=el('input');c.type='checkbox';c.checked=!!hechas[n];l.append(c,' '+(n+1)+'. '+t+(hechas[n]?' ('+fecha(hechas[n])+')':''));c.onchange=async()=>{c.disabled=true;if(c.checked)hechas[n]=hoy();else delete hechas[n];await save(()=>col.doc(s.id).update({avance:{...(s.avance||{}),[i]:hechas}}));draw()};fs.append(l)});box.append(fs)}
+for(const i of['Guitarra','Piano','Voz']){if(!(s.ins||[]).includes(i))continue;const L=i==='Voz'?VOZ:CICLOS;const hechas=marcas(s,i);const clave=n=>i==='Voz'?n:'c'+n;const fs=el('fieldset');fs.append(el('legend',i+': '+L.filter((t,n)=>hechas[clave(n)]).length+' de '+L.length+(i==='Voz'?' sesiones':' ciclos')));
+L.forEach((t,n)=>{const l=el('label'),c=el('input');c.type='checkbox';c.checked=!!hechas[clave(n)];l.append(c,' '+(n+1)+'. '+t+(hechas[clave(n)]?' ('+fecha(hechas[clave(n)])+')':''));c.onchange=async()=>{c.disabled=true;if(c.checked)hechas[clave(n)]=hoy();else delete hechas[clave(n)];await save(()=>col.doc(s.id).update({avance:{...(s.avance||{}),[i]:hechas}}));draw()};fs.append(l)});box.append(fs)}
 const inp=document.createElement('input');inp.placeholder='Qué aprendió y tarea';inp.setAttribute('aria-label','Nota de la clase');
 box.append(el('p','Notas de clase'),inp,btn('Guardar nota',async()=>{const t=inp.value.trim();if(t&&await save(()=>col.doc(s.id).update({notas:[...(s.notas||[]),{f:hoy(),t}]})))draw()}));
 for(const x of[...(s.notas||[])].reverse())box.append(el('div',fecha(x.f)+': '+x.t));
@@ -193,11 +215,11 @@ $('ver').onclick=()=>{const abrir=$('list').hidden;$('ver').setAttribute('aria-e
 $('add').onclick=()=>abrirFicha(null);$('cancel').onclick=()=>show(false);
 $('f').onsubmit=async e=>{e.preventDefault();const fd=new FormData(e.target),d=Object.fromEntries(fd);d.correo=(d.correo||'').trim().toLowerCase();d.ins=fd.getAll('ins');d.hor=fd.getAll('hor');const old=edit?(all.find(x=>x.id===edit.id)||edit):{};d.pagos=old.pagos||[];d.avance=old.avance||{};d.notas=old.notas||[];
 const id=edit?edit.id:'s'+Date.now();if(await save(()=>col.doc(id).set(d)))show(false)};
-$('csv').onclick=async()=>{const k=['correo','nombre','apellido','edad','tel','wa','dir','ins','hor','pago','fam','par','emer','hoja','pagos'];
+$('csv').onclick=async()=>{const k=['id','correo','nombre','apellido','nac','edad','tel','wa','dir','ins','hor','pago','fam','par','emer','hoja','pagos','avance','notas'];
 const c=v=>{let t=String(v??'');if(/^[=+\-@]/.test(t))t="'"+t;return'"'+t.replace(/"/g,'""')+'"'};
-const rows=[k,...all.map(s=>k.map(x=>x==='pagos'?(s.pagos||[]).map(p=>p.f+': '+p.v).join(' | '):[].concat(s[x]||'').join(' | ')))];
+const rows=[k,...all.map(s=>k.map(x=>['pagos','avance','notas'].includes(x)?JSON.stringify(s[x]||(x==='avance'?{}:[])):[].concat(s[x]||'').join(' | ')))];
 try{await dl.save({filename:'estudiantes-'+hoy()+'.csv',data:'\ufeff'+rows.map(r=>r.map(c).join(';')).join('\n')})}catch(e){$('msg').textContent='No se descargó el respaldo.'}};
-(async()=>{const fail=()=>$('msg').textContent='No pude abrir tus datos. Entra con tu cuenta de Claude y vuelve a abrir la página.';
+(async()=>{const fail=()=>$('msg').textContent='No pude abrir tus datos. Revisa tu conexión y vuelve a abrir la página.';
 try{const db=await window.claude?.use('db'),u=await window.claude?.use('user');const id=await u?.id();if(!db||!id)return fail();
 dl=await window.claude.use('downloads');$('csv').hidden=!dl;col=db.collection('data/users/'+id);
 let first=true;col.onSnapshot(s=>{all=s.docs.map(d=>({...d.data(),id:d.id}));if(first){first=false;$('msg').textContent='';$('home').hidden=false}draw()},fail)}catch(e){fail()}})();
