@@ -91,13 +91,14 @@ button.p{background:var(--mad);border-color:var(--mad);color:#fff}
 <div class="row"><button class="p">Guardar</button><button type="button" id="cancel">Cancelar</button></div></form>
 </main><script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script><script src="firebase-config.js"></script><script>
 (()=>{const au=firebase.auth(),db=firebase.firestore(),ref=db.collection('estudiantes'),mails={};
-const portal=(c,d)=>{const L={Guitarra:CICLOS,Piano:CICLOS,Voz:VOZ};return{nombre:d.nombre+' '+d.apellido,ins:d.ins||[],hor:d.hor||[],vence:vence(d.pagos||[])||'',notas:d.notas||[],
+const portal=(c,d)=>{const L={Guitarra:CICLOS,Piano:CICLOS,Voz:VOZ};return{nombre:d.nombre+' '+d.apellido,ins:d.ins||[],hor:d.hor||[],vence:vence(d.pagos||[])||'',hasta:accesoHasta(d.pagos||[]),notas:d.notas||[],
 avance:(d.ins||[]).filter(i=>L[i]).map(i=>({i,e:L[i].map((t,n)=>({t,f:marcas(d,i)[i==='Voz'?n:'c'+n]||''}))}))}};
 window.CICLOS=['Cifrado americano','Tono y semitono','Bemoles y sostenidos','Acordes mayores','Acordes menores','Armar acordes mayores','Armar acordes menores','Práctica','Inversiones','Melodías'];
 window.marcas=(s,i)=>{const a={...((s.avance||{})[i]||{})};if(i==='Voz')return a;
 const pon=(n,f)=>{if(f&&!a['c'+n])a['c'+n]=f};
 for(const[v,n]of[[0,0],[3,3],[4,4],[5,7],[6,8],[7,9]]){pon(n,a[v]);delete a[v]}
 if(a[1]&&a[2]){pon(2,a[2]);delete a[1];delete a[2]}return a};
+window.accesoHasta=pg=>{let m=0,h=0;for(const p of pg){const t=p.t||Date.parse(p.f+'T12:00:00-05:00');if(!p.h&&p.v>=30000)m=Math.max(t,m)+30*864e5;else h=Math.max(h,t+864e5)}return Math.max(m,h)};
 const col={doc:id=>ref.doc(id),onSnapshot:(ok,mal)=>ref.onSnapshot(s=>{for(const ch of s.docChanges()){const id=ch.doc.id,d=ch.doc.data(),c=ch.type==='removed'?'':(d.correo||'').trim().toLowerCase();
 const w=[];if(mails[id]&&mails[id]!==c)w.push(db.collection('portal').doc(mails[id]).delete());if(c)w.push(db.collection('portal').doc(c).set(portal(c,d)));mails[id]=c;
 Promise.all(w).catch(()=>document.getElementById('msg').textContent='No se pudo actualizar la vista de un estudiante.')}ok(s)},mal)};
@@ -153,18 +154,19 @@ if($('q').value||$('fh').value||$('fi').value||$('fp').value)$('list').hidden=fa
 $('ver').textContent=$('list').hidden?'Ver todos los estudiantes ('+all.length+')':'Ocultar estudiantes';
 if(!r.length)$('list').append(el('p',all.length?'Nadie coincide con la búsqueda.':'Aún no hay estudiantes. Toca “Agregar estudiante”.'))}
 const fecha=f=>f.split('-').reverse().join('/');
-const masMes=f=>{const[y,m,d]=f.split('-').map(Number);return new Date(Date.UTC(y,m,Math.min(d,new Date(Date.UTC(y,m+1,0)).getUTCDate()))).toISOString().slice(0,10)};
+const masMes=f=>new Date(Date.parse(f+'T00:00:00Z')+30*864e5).toISOString().slice(0,10);
 const vence=(pg,hasta)=>{let v='';for(const p of pg){if(!p.h&&p.v>=30000)v=masMes(p.f>v?p.f:v);if(p===hasta)break}return v};
 function card(s){const a=el('article');const info=el('details');info.append(el('summary','Ver datos'),el('div',s.edad+'. Tel: '+(s.tel||'sin dato')+'. '+(s.dir||'')),el('div','Emergencia: '+[s.fam,s.par,s.emer].filter(Boolean).join(', ')),el('div','Pago '+s.pago.toLowerCase()+'. Este mes: '+plata(mes(s))));
 a.append(el('h2',s.nombre+' '+s.apellido),el('div',[(s.ins||[]).join(', '),(s.hor||[]).join(', ')].filter(Boolean).join(' · ')),info);
 {const v=vence(s.pagos||[]),m=[...(s.pagos||[])].reverse().find(p=>!p.h&&p.v>=30000);
 if(m){const ok=hoy()<=v;a.append(el('div',(ok?'✅ Mensualidad activa':'⛔ Mensualidad vencida')+'. Pagada el '+fecha(m.f)+', vence el '+fecha(v),ok?'':'mal'))}else if(s.pago==='Mensualidad')a.append(el('div','Mensualidad pendiente de pago','mal'))}
+{const fin=accesoHasta(s.pagos||[]);a.append(el('div',fin>Date.now()?'🔓 Práctica activa hasta el '+new Date(fin).toLocaleString('es-CO',{dateStyle:'short',timeStyle:'short'}):'🔒 Práctica desactivada'))}
 if(s.hoja!=='Entregada')a.append(el('div',s.edad==='Menor de edad'?'Menor sin hoja firmada':'Hoja pendiente',s.edad==='Menor de edad'?'mal':''));
 const men=s.pago==='Mensualidad',v=men?30000:3000,row=el('div','','row'),pg=s.pagos||[],hs=pg.filter(p=>p.v<30000||p.h),ult=pg[pg.length-1];
 if(hs.length)a.append(el('div','Horas pagadas en total: '+hs.reduce((t,p)=>t+(p.h||1),0)+' ('+plata(hs.reduce((t,p)=>t+p.v,0))+')'));
 if(ask&&ask.id===s.id){const del=ask.t==='del';let n;if(!del&&!men){n=document.createElement('input');n.type='number';n.min=1;n.max=100;n.value=1;n.setAttribute('aria-label','Número de horas')}
 row.append(el('span',del?'¿Eliminar a este estudiante?':men?'¿Registrar mensualidad de '+plata(v)+' hoy?':'¿Cuántas horas paga? ($3.000 cada una)'));if(n)row.append(n);
-row.append(btn(del?'Sí, eliminar':'Sí, registrar',async()=>{const h=n?Math.min(100,Math.max(1,parseInt(n.value)||1)):0;ask=null;const d=col.doc(s.id);await save(()=>del?d.delete():d.update({pagos:[...pg,h?{f:hoy(),v:h*3000,h}:{f:hoy(),v}]}));draw()}),btn('No',()=>{ask=null;draw()}))}
+row.append(btn(del?'Sí, eliminar':'Sí, registrar',async()=>{const h=n?Math.min(100,Math.max(1,parseInt(n.value)||1)):0;ask=null;const d=col.doc(s.id);await save(()=>del?d.delete():d.update({pagos:[...pg,h?{f:hoy(),t:Date.now(),v:h*3000,h}:{f:hoy(),t:Date.now(),v}]}));draw()}),btn('No',()=>{ask=null;draw()}))}
 else{if(ult){if(dl)row.append(btn('Descargar comprobante PNG',()=>recibo(s,ult)),btn('Enviar imagen por WhatsApp',()=>recibo(s,ult,true)));}
 if(s.wa||s.tel){const w=el('a','Abrir WhatsApp');let t=String(s.wa||s.tel).replace(/\D/g,'');if(t.length===10)t='57'+t;w.href='https://wa.me/'+t+'?text='+encodeURIComponent(!ult?'Hola, te escribo de las clases de música.':'Factura de pago de '+plata(ult.v)+'. '+(ult.h||ult.v<30000?'Pago por hora ('+(ult.h||1)+') de ':'Mensualidad de ')+s.nombre+', recibido el '+fecha(ult.f)+(ult.h||ult.v<30000?'':', válida hasta el '+fecha(vence(pg,ult)))+'.');w.target='_blank';w.rel='noopener';row.append(w)}
 row.append(btn(men?'Pago de mensualidad':'Pago de hora',()=>{ask={id:s.id,t:'pay'};draw()}),btn('Editar',()=>abrirFicha(s)),btn('Eliminar',()=>{ask={id:s.id,t:'del'};draw()}));
@@ -287,5 +289,11 @@ firebase.auth().onAuthStateChanged(u=>{if(off)off();panel.replaceChildren();pane
 off=firebase.firestore().collection('progreso').onSnapshot(q=>{const n=[];q.forEach(x=>{const d=x.data();for(const[k,f]of Object.entries(d.hechos||{}))n.push([String(f),(d.nombre||x.id)+' completó '+k])});
 n.sort((a,c)=>c[0].localeCompare(a[0]));ultimo=n[0]?n[0][0]:'';const nuevas=n.filter(x=>x[0]>leido()).length;b.textContent=nuevas?'🔔'+nuevas:'🔔';
 panel.replaceChildren(...(n.length?n.slice(0,30):[['','Aún no hay avances.']]).map(([f,t])=>{const e=document.createElement('div');e.textContent=t+(f?' ('+new Date(f).toLocaleDateString('es-CO')+')':'');return e}))},()=>{panel.textContent='No pude cargar los avances. Revisa las reglas de Firebase.'})})})();
+</script>
+<script>
+(()=>{const t=document.querySelector('header h1'),$=i=>document.getElementById(i);t.tabIndex=0;t.setAttribute('role','button');t.style.cursor='pointer';
+t.onkeydown=e=>{if(e.key==='Enter')t.click()};
+t.onclick=()=>{if(!$('login').hidden)return;if(!$('f').hidden)$('cancel').click();if(!$('cal').hidden)$('volver').click();
+if($('alum')){$('alum').hidden=true;$('inst').hidden=false}document.querySelectorAll('.menu').forEach(m=>m.hidden=true);scrollTo(0,0)}})();
 </script>
 </body></html>

@@ -159,7 +159,7 @@ const actual=pagina,caja=nodo('div'),b=nodo('button','Volver al menú de juegos'
 caja.style.cssText='position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:24px;text-align:center;background:var(--bg)';
 caja.append(nodo('h2',!falta||hechos[METAS[i]]?'¡Superaste el ciclo!':gano?'¡Ganaste esta partida!':'Repite el juego'),nodo('p',!falta||hechos[METAS[i]]?'Ya puedes seguir avanzando.':(gano?'':'Necesitas 7 aciertos o más. ')+`Te falta${falta>1?'n':''} ${falta} partida${falta>1?'s':''} ganada${falta>1?'s':''}. Vuelve a jugar.`),b);
 const volver=()=>{if(pagina===actual){cerrar();p.scrollIntoView()}};b.type='button';b.onclick=volver;actual.append(caja);setTimeout(volver,5000)}
-function jugar(num){cerrar();pagina=nodo('div');pagina.style.cssText='position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;background:var(--bg);padding-top:env(safe-area-inset-top)';
+function jugar(num){cerrar();pagina=nodo('div');pagina.id='juego-abierto';pagina.style.cssText='position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;background:var(--bg);padding-top:env(safe-area-inset-top)';
 const v=nodo('button','Volver a Laudate'),f=nodo('iframe');v.type='button';v.onclick=cerrar;if(num)f.srcdoc=new TextDecoder().decode(Uint8Array.from(atob(document.getElementById('juego'+Math.min(num+1,4)).textContent),k=>k.charCodeAt(0)));else f.src=JUEGO;f.title=CICLOS[num];f.style.cssText='flex:1;border:0;width:100%;visibility:hidden';
 f.onload=()=>{let vq=false,vc=false,vs=false;const doc=f.contentDocument;
 if(num){f.style.visibility='visible';if(num===4)doc.querySelector('.tab[data-m="5"]').click();if(num>=3){const pr=doc.getElementById('practica'),ay=doc.createElement('div');let w='',k='';
@@ -282,6 +282,25 @@ const saludar=n=>saludo.textContent=(n?'¡Hola, '+n+'! ':'¡Hola! ')+'¿Estás l
 let parar;firebase.auth().onAuthStateChanged(u=>{if(parar){parar();parar=null}saludar('');boton.hidden=!(u&&u.emailVerified);if(!u)return;velos();if(!u.emailVerified)return;
 const db=firebase.firestore(),primero=d=>String(d?.nombre||'').trim().split(/\s+/)[0];
 parar=db.collection('portal').doc(u.email.toLowerCase()).onSnapshot(async s=>{let n=primero(s.data());if(!n)try{n=primero((await db.collection('estudiantes').doc(u.uid).get()).data())}catch(e){}if(firebase.auth().currentUser?.uid===u.uid)saludar(n)},()=>{})});
+})();
+</script>
+<script>
+(()=>{const t=document.querySelector('header h1'),$=i=>document.getElementById(i);t.tabIndex=0;t.setAttribute('role','button');t.style.cursor='pointer';
+t.onkeydown=e=>{if(e.key==='Enter')t.click()};
+t.onclick=()=>{if(!$('f').hidden)return;document.body.classList.remove('abierto');$('cuenta').hidden=true;$('perfil').replaceChildren();scrollTo(0,0)}})();
+</script>
+<style>
+#candado{display:none;text-align:center;border:1px dashed var(--line);border-radius:18px;padding:22px;margin:16px 0;font-size:19px;text-transform:none}
+body.sinpago #practica{display:none!important}
+body.sinpago.abierto:has(#f[hidden]) #candado{display:block}
+</style>
+<script>
+(()=>{const c=document.createElement('div');c.id='candado';document.querySelector('main').append(c);document.body.classList.add('sinpago');
+let fin=0,parar;const revisar=()=>{const no=!(fin>Date.now());document.body.classList.toggle('sinpago',no);
+if(no){document.getElementById('tabla')?.remove();document.getElementById('juego-abierto')?.remove()}};
+firebase.auth().onAuthStateChanged(u=>{if(parar){parar();parar=null}fin=0;revisar();c.textContent='🔒 La práctica se activa cuando el profesor registre tu pago.';
+if(!u||!u.emailVerified)return;parar=firebase.firestore().collection('portal').doc(u.email.toLowerCase()).onSnapshot(s=>{fin=Number(s.data()?.hasta)||0;revisar()},()=>{fin=0;revisar()})});
+setInterval(revisar,15000);document.addEventListener('visibilitychange',revisar);
 })();
 </script>
 </body></html>
