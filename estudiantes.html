@@ -183,6 +183,7 @@ body:not(.abierto) .armar,body:has(#f:not([hidden])) .armar{display:none}
 #tabla svg{width:100%;max-width:520px;height:auto;margin:6px auto;display:block;flex:none}
 #tabla{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;background:var(--bg);padding:calc(env(safe-area-inset-top) + 10px) 12px 10px}
 #tabla .filas{flex:1;overflow:auto}
+#tabla .filas:not(.guit) svg.vg,#tabla .filas.guit svg.vp{display:none}
 #tabla .fila{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0}
 #tabla .hueco{border:1px solid var(--line);border-radius:12px;min-height:46px;display:flex;align-items:center;justify-content:center;font-weight:700}
 #tabla .sigue{border:2px solid var(--oro)}
@@ -196,6 +197,13 @@ body:not(.abierto) .armar,body:has(#f:not([hidden])) .armar{display:none}
 const nodo=(t,x,c)=>{const e=document.createElement(t);if(x)e.textContent=x;if(c)e.className=c;return e};
 const piano=(on=[])=>{let w='',k='';'CDEFGABCDEFGAB'.split('').forEach((l,i)=>{const m=[0,2,4,5,7,9,11][i%7]+(i>6?12:0);w+=`<rect x="${i*30}" y="0" width="30" height="100" fill="${on.includes(m)?'#f2b84b':'#fff'}" stroke="#333"/><text x="${i*30+15}" y="92" text-anchor="middle" font-size="15" font-weight="700" fill="#222">${l}</text>`;if('CDFGA'.includes(l))k+=`<rect x="${i*30+20}" y="0" width="20" height="60" fill="${on.includes(m+1)?'#c2410c':'#222'}"/><text x="${i*30+30}" y="50" text-anchor="middle" font-size="10" fill="#fff">${l}♯</text>`});
 const d=nodo('div');d.innerHTML='<svg viewBox="-1 -1 422 102" role="img" aria-label="Piano en cifrado americano">'+w+k+'</svg>';return d.firstChild};
+const FORMAS=['x32010 x46664 xx0232 x68886 022100 133211 244322 320003 466544 x02220 x13331 x24442','x35543 x46654 xx0231 x68876 022000 133111 244222 355333 466444 x02210 x13321 x24432'].map(x=>x.split(' '));
+const guitarra=(m,r)=>{const f=[...FORMAS[m][r]],n=f.filter(x=>x>0).map(Number),ini=Math.max(...n)<=4?1:Math.min(...n);let g='';
+for(let i=0;i<6;i++)g+=`<line x1="${40+i*24}" y1="30" x2="${40+i*24}" y2="150" stroke="#555"/><text x="${40+i*24}" y="168" text-anchor="middle" font-size="12" fill="#222">${'EADGBE'[i]}</text>`;
+for(let j=0;j<5;j++)g+=`<line x1="40" y1="${30+j*30}" x2="160" y2="${30+j*30}" stroke="#555" stroke-width="${j===0&&ini===1?5:1}"/>`;
+f.forEach((v,i)=>{const x=40+i*24;g+=v==='x'||v==='0'?`<text x="${x}" y="22" text-anchor="middle" font-size="15" fill="#222">${v==='x'?'✕':'○'}</text>`:`<circle cx="${x}" cy="${45+(v-ini)*30}" r="9" fill="#6b3a16"/>`});
+if(ini>1)g+=`<text x="4" y="50" font-size="13" fill="#222">tr.${ini}</text>`;
+const d=nodo('div');d.innerHTML=`<svg class="vg" viewBox="0 0 200 175" style="max-width:240px;background:#fff" role="img" aria-label="Acorde en guitarra: ${f.join(' ')}">${g}</svg>`;return d.firstChild};
 const CLASES=[{t:'mayores',d:[0,4,7],f:'4 + 3'},{t:'menores',d:[0,3,7],f:'3 + 4'}];
 function abrir(c,alGanar,ya){let paso=3,errores=0,fin=false;const w=nodo('div'),volver=nodo('button','Volver'),filas=nodo('div','','filas'),aviso=nodo('p'),notas=nodo('div','','notas2');w.id='tabla';volver.type='button';volver.onclick=()=>w.remove();aviso.setAttribute('role','status');aviso.style.textAlign='center';
 const pintar=()=>{filas.replaceChildren(nodo('h2','Acordes '+c.t),nodo('p',`Fórmula en semitonos: ${c.f}. Do ya está hecho. Máximo 4 errores.`));let actual;
@@ -203,7 +211,8 @@ N.forEach((n,r)=>{const fila=nodo('div','','fila');c.d.forEach((x,k)=>{const i=r
 actual?.scrollIntoView({block:'nearest'});const r=Math.floor(paso/3),k=paso%3;
 aviso.textContent=(paso>=36?'¡Ganaste! ':k===0?`¿Qué nota sigue después de ${N[r-1]}?`:`Acorde de ${N[r]}: elige la ${k===1?'tercera':'quinta'}`)+` · Errores: ${errores} de 4`};
 const repaso=()=>{const caja=nodo('div','','filas'),sig=nodo('button','SIGUIENTE RETO');caja.append(nodo('h2',(ya?'':'¡Ganaste! ')+'Acordes '+c.t),nodo('p','Mira cómo queda cada acorde en el piano y practícalo.'));
-N.forEach((n,r)=>{const t=nodo('h3',`${ES[r]}${c.t==='menores'?' menor':' mayor'} (${n}${c.t==='menores'?'m':''}): ${c.d.map(x=>N[(r+x)%12]).join(' · ')}`);t.style.textAlign='center';caja.append(t,piano(c.d.map(x=>r+x)))});
+N.forEach((n,r)=>{const t=nodo('h3',`${ES[r]}${c.t==='menores'?' menor':' mayor'} (${n}${c.t==='menores'?'m':''}): ${c.d.map(x=>N[(r+x)%12]).join(' · ')}`);t.style.textAlign='center';const pi=piano(c.d.map(x=>r+x));pi.classList.add('vp');caja.append(t,pi,guitarra(c.t==='mayores'?0:1,r))});
+const sel=nodo('div');sel.style.cssText='display:flex;gap:10px;justify-content:center;flex:none';const bs=['Piano','Guitarra'].map((x,i)=>{const b=nodo('button','Ver en '+x.toLowerCase());b.type='button';b.onclick=()=>{caja.classList.toggle('guit',i===1);bs.forEach((o,j)=>{o.className=i===j?'p':'';o.setAttribute('aria-pressed',i===j)})};sel.append(b);return b});bs[0].click();caja.children[1].after(sel);
 sig.type='button';sig.style.cssText='width:100%;min-height:80px;font-size:28px;font-weight:700;border-radius:24px;margin:20px 0;background:var(--mad);color:#fff;flex:none';
 sig.onclick=()=>{w.remove();document.getElementById('practica').scrollIntoView()};const otraVez=nodo('button','Volver a jugar');otraVez.type='button';otraVez.style.cssText='width:100%;min-height:56px;margin-bottom:20px;flex:none';otraVez.onclick=()=>{ya=false;w.replaceChildren(...partes);empezar()};
 caja.append(sig,otraVez);w.replaceChildren(volver,caja)};
@@ -234,7 +243,7 @@ b.innerHTML='<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke=
 tres.after(b);
 const cerrar=()=>document.getElementById('hist')?.remove();
 b.onclick=()=>{cerrar();const w=document.createElement('div');w.id='hist';
-w.innerHTML='<button type="button" class="volver">Volver</button><h2>Profesor</h2><button type="button" class="p quien" style="min-height:70px;font-size:22px;border-radius:99px;padding:0 28px">Profesor Joan Alexander</button><div class="relato" hidden><p>Joan Alexander es un joven de 25 años que estuvo 5 años como misionero en varias partes de Colombia, con la misión de enseñar música.</p><p>Entre otros lugares, enseñó en La Guajira, en el Chocó y en Ibagué.</p><p>La música ha sido una forma de ayudar a que muchos jóvenes no entren en grupos paramilitares ni caigan en vicios, y a que encuentren su proyecto de vida.</p><p>También se han conformado equipos de música para crearle música a Dios.</p><video controls playsinline preload="metadata" src="profesor.mp4"></video><h2>¡Anímate!</h2><p style="text-align:center">Haz que la música te acerque a Dios y te ayude a encontrar tu propósito de vida.</p></div>';
+w.innerHTML='<button type="button" class="volver">Volver</button><h2>Profesor</h2><button type="button" class="p quien" style="min-height:70px;font-size:22px;border-radius:99px;padding:0 28px">Profesor Johan Alexander</button><div class="relato" hidden><p>Johan Alexander es un joven de 25 años que durante 5 años fue misionero en varias regiones de Colombia, con la misión de enseñar música. Entre otros lugares, enseñó en La Guajira, en el Chocó y en Ibagué.</p><p>En algunas de esas regiones, la enseñanza de la música buscaba que los jóvenes no se fueran a grupos paramilitares ni cayeran en vicios, que construyeran un proyecto de vida y que se acercaran más a la Iglesia y a Dios. También se han conformado equipos de música para crearle música a Dios.</p><video controls playsinline preload="metadata" src="profesor.mp4"></video><p>¡Y es que la música es muy bacana! Une a personas que piensan distinto y abre caminos de reconciliación. Nos acerca más a Dios y crea encuentros entre culturas, donde cada región comparte sus ritmos, su historia y su alegría.</p><h2>¡Anímate!</h2><p style="text-align:center">Haz que la música te acerque a Dios y te ayude a encontrar tu propósito de vida.</p></div>';
 w.querySelector('.volver').onclick=cerrar;w.querySelector('.quien').onclick=()=>{const r=w.querySelector('.relato');r.hidden=!r.hidden;if(r.hidden)w.querySelector('video').pause()};document.body.append(w)};
 document.getElementById('salir').addEventListener('click',cerrar);
 })();
